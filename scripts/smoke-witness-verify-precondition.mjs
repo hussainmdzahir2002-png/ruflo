@@ -28,7 +28,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -111,8 +111,7 @@ console.log('\nCase 2: all manifest files missing (source-only, deps installed)'
     const src = join(realNodeModules, '@noble', 'ed25519');
     const dst = join(tmp, 'node_modules', '@noble', 'ed25519');
     try {
-      // fs.symlinkSync via spawnSync to avoid extra import for the rare-path branch.
-      spawnSync('ln', ['-s', src, dst]);
+      symlinkSync(src, dst, process.platform === 'win32' ? 'junction' : 'dir');
     } catch { /* best-effort */ }
   }
 
